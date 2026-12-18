@@ -1,0 +1,44 @@
+{
+  "name": "netcheck",
+  "version": "0.0.1",
+  "description": "One-command network diagnostics with a plain-language verdict.",
+  "type": "module",
+  "bin": {
+    "netcheck": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "license": "MIT",
+  "keywords": [
+    "network",
+    "diagnostics",
+    "dns",
+    "ping",
+    "cli",
+    "troubleshooting"
+  ],
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^3.2.7"
+  }
+}
