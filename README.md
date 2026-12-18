@@ -2,11 +2,29 @@
 
 Find out which part of your IPv4 connection is slow or failing and what to try next.
 
-<!-- TODO: docs/demo.gif -->
-
 ## Quick start
 
-With Node.js 20 or newer, run `npx whynet`. To try the local package from source, run `npm ci`, `npm run build`, `npm pack` and `npx --yes ./whynet-0.0.1.tgz`.
+With Node.js 20 or newer, run:
+
+```sh
+npx whynet
+```
+
+To check a specific site, run `npx whynet example.com`. Use a public hostname because whynet sends it to public DNS resolvers. If you need whynet during an outage, install it ahead of time with `npm install -g whynet` and run `whynet` directly.
+
+## What makes whynet useful?
+
+When a page won't load, a failed ping alone tells you very little. **whynet compares the results of several checks and leads with a diagnosis and a suggested next step.** The measurements follow so you can see why it reached that conclusion.
+
+| What whynet observes                                                                | What that helps you decide                                                                                      |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Your configured DNS server fails to resolve a name, but a public resolver succeeds. | Check your DNS settings. The report also shows whether the operating system can resolve the name independently. |
+| Ping gets no replies, but TCP port 443 responds.                                    | The network may filter ICMP. You still have evidence that the destination is reachable over TCP.                |
+| DNS and internet checks pass, but the site's TLS certificate fails validation.      | Check your clock and the certificate error before troubleshooting Wi-Fi.                                        |
+
+For slow sites, the JSON report separates DNS lookup, TCP connection and TLS handshake times. It also shows elapsed time to the first response byte. These timings help locate delays without downloading a large test file. They don't measure download or upload speed.
+
+The CLI has zero runtime dependencies. It understands English and Polish Windows ping output, and you can choose the report language independently with `--lang en` or `--lang pl`.
 
 ## How it works
 
@@ -87,4 +105,8 @@ Windows, Linux and macOS require no administrator rights. Some networks filter I
 
 Traceroute, `--watch`, `--share`, standalone binaries and AV device mode.
 
-MIT license
+## Contributing
+
+See the [contributing guide](CONTRIBUTING.md) for local builds, tests and instructions for adding a diagnostic rule.
+
+[MIT license](LICENSE)
