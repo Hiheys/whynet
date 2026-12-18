@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report 200 1`] = `
+"netcheck 0.0.1 • 1970-01-01 00:00 UTC • target: example.com
+
+VERDICT  Everything looks fine.
+
+✔ Local network   Ethernet • 192.168.1.5
+✔ Gateway         192.168.1.1 • 2 ms • 0% loss
+✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
+✔ HTTPS           example.com • 200 • cert 90 days"
+`;
+
+exports[`report 302 1`] = `
+"netcheck 0.0.1 • 1970-01-01 00:00 UTC • target: example.com
+
+VERDICT  The certificate for example.com expires soon.
+  → Ask the site owner to renew it.
+
+✔ Local network   Ethernet • 192.168.1.5
+✔ Gateway         192.168.1.1 • 2 ms • 0% loss
+✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
+⚠ HTTPS           example.com • 302 • cert 5 days"
+`;
+
+exports[`report 503 1`] = `
+"netcheck 0.0.1 • 1970-01-01 00:00 UTC • target: example.com
+
+VERDICT  Network and DNS work, but HTTPS failed for example.com.
+  → Check site availability and firewall settings.
+
+✔ Local network   Ethernet • 192.168.1.5
+✔ Gateway         192.168.1.1 • 2 ms • 0% loss
+✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
+✖ HTTPS           example.com • 503 • cert 90 days"
+`;
