@@ -1,0 +1,4 @@
+Iface Destination Gateway Flags RefCnt Use Metric
+eth0 00000000 0100000A 0001 0 0 1
+eth1 00000000 0100000A 0003 0 0 40
+eth2 00000000 0101A8C0 0003 0 0 10
