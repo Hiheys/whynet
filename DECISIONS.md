@@ -1,1 +1,9 @@
+# Implementation decisions
 
+- Use tsup watch instead of adding tsx. Pin tsup's esbuild to a patched release. The repository URL is empty pending a remote. The build injects the npm version.
+- Follow the shared fail status for exceptions. Define the missing HTTPS result type with optional fields for partial probes. Keep ICMP filtering metadata in check data.
+- Prefer the route owner over virtual adapter exclusions. Reject command options and malformed DNS labels. IPv6 targets are outside this release.
+- Ignore multi-time Windows summary lines. Warn on any partial gateway loss, including two out of three. Reserve 15% of the ping budget for parallel TCP fallback.
+- TTFB is cumulative from request start. Other HTTPS timings are phase durations. Stop the CLI after stdout flush because system lookup can outlive its timeout.
+- Missing gateway is a failure. APIPA is a warning as specified by the local check. Generic fallback findings cover otherwise unexplained errors and warnings such as slow HTTPS.
+- Require interactive streams in addition to the Windows environment heuristic to avoid blocking pipelines. Time in the header is UTC.

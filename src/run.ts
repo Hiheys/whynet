@@ -52,7 +52,8 @@ export async function run(
     localIp: nic?.ipv4,
     dnsServers,
   };
-  const ctx = { ...options, detected };
+  // Let adapter timeouts return partial results before the outer deadline.
+  const ctx = { ...options, detected, timeoutMs: Math.max(1, timeoutMs - 50) };
   const pending = new Set<CheckId>();
   async function safeRun<T>(
     id: CheckId,
@@ -88,8 +89,19 @@ export async function run(
     safeRun("internet", internet),
     safeRun("https", https),
   ] as const;
-  await Promise.allSettled(tasks);
-  const [g, d, i, h] = await Promise.all(tasks);
+  const settled = await Promise.allSettled(tasks);
+  function unwrap<T>(
+    result: PromiseSettledResult<CheckResult<T>>,
+    id: CheckId,
+  ): CheckResult<T> {
+    return result.status === "fulfilled"
+      ? result.value
+      : { id, status: "fail", reason: "exception", durationMs: 0 };
+  }
+  const g = unwrap(settled[0], "gateway"),
+    d = unwrap(settled[1], "dns"),
+    i = unwrap(settled[2], "internet"),
+    h = unwrap(settled[3], "https");
   const checks = [l, g, d, i, h];
   const result = verdict({
     target,
