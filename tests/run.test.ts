@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import { run } from "../src/run";
 import { fake } from "./fake";
 import type { Env } from "../src/types";
@@ -18,6 +18,40 @@ const scenarios: Record<string, Partial<Env>> = {
   },
   "no-network": { networkInterfaces: () => ({}) },
 };
+test("the global deadline bounds a stalled check even with a 30 second timeout", async () => {
+  const signal = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValue(signal.signal);
+  try {
+    const r = await run({
+      ...fake({
+        httpsProbe: () => {
+          signal.abort();
+          return new Promise(() => {});
+        },
+      }),
+      timeoutMs: 30000,
+    });
+    expect(timeout).toHaveBeenCalledWith(15000);
+    expect(r.checks[4]?.reason).toBe("timeout");
+    expect(r.exitCode).toBe(2);
+  } finally {
+    timeout.mockRestore();
+  }
+});
+test("filtered ICMP still reports a working TCP connection", async () => {
+  const r = await run(
+    fake({
+      exec: async (cmd, args, t) =>
+        cmd === "ping"
+          ? { code: 1, stdout: "" }
+          : fake().env.exec(cmd, args, t),
+    }),
+  );
+  expect(r.verdict.primary.ruleId).toBe("icmp-blocked");
+  expect(r.exitCode).toBe(1);
+});
 for (const [id, env] of Object.entries(scenarios))
   test(id, async () => {
     const r = await run(fake(env));

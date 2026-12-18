@@ -11,7 +11,7 @@ const rule: Rule = {
           messageKey: id,
           severity: c.dns.status === "fail" ? "fail" : "warn",
           actionKey: id + ".action",
-          params: { ip: c.detected.dnsServers.join(", ") ?? "?" },
+          params: { ip: c.detected.dnsServers.join(", ") || "?" },
         }
       : null;
   },

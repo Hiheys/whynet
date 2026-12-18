@@ -5,6 +5,7 @@ export function shouldPause(
 ) {
   return (
     !json &&
+    !env.npm_execpath &&
     platform === "win32" &&
     !env.WT_SESSION &&
     !env.TERM_PROGRAM &&

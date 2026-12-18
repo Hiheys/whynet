@@ -44,21 +44,22 @@ export const env: Env = {
       );
     }),
   async resolve4(host, server, timeout) {
-    const start = Date.now(),
-      resolver = new Resolver({ timeout, tries: 1 });
-    resolver.setServers(server.startsWith("system") ? getServers() : [server]);
+    const start = Date.now();
+    const resolver =
+      server === "system-os" ? undefined : new Resolver({ timeout, tries: 1 });
+    resolver?.setServers(server === "system" ? getServers() : [server]);
     let timer: NodeJS.Timeout | undefined;
     try {
       const addresses = await Promise.race([
-        server === "system-os"
-          ? lookup(host, { family: 4, all: true }).then((rows) =>
-              rows.map((r) => r.address),
-            )
-          : resolver.resolve4(host),
+        resolver
+          ? resolver.resolve4(host)
+          : lookup(host, { family: 4, all: true }).then((rows) =>
+              rows.map((row) => row.address),
+            ),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
             reject({ code: "ETIMEOUT" });
-            resolver.cancel();
+            resolver?.cancel();
           }, timeout);
         }),
       ]);

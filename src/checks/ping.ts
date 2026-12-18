@@ -10,6 +10,10 @@ export async function pingHost(
   timeoutMs = 4000,
 ): Promise<Ping | undefined> {
   if (!valid(host)) return;
+  // System ping spaces replies a second apart. Do not count unsent
+  // requests as lost when a short deadline prevents sending all three.
+  const budget = Math.floor(timeoutMs * 0.85);
+  count = Math.min(count, Math.max(1, Math.ceil((budget - 100) / 1000)));
   const win = env.platform === "win32",
     per = Math.ceil(timeoutMs / count);
   // Linux -W uses seconds, macOS and Windows use milliseconds.
@@ -21,11 +25,10 @@ export async function pingHost(
     host,
   ];
   const start = env.now();
-  const result = await env
-    .exec("ping", args, Math.floor(timeoutMs * 0.85))
-    .catch(() => undefined);
+  const result = await env.exec("ping", args, budget).catch(() => undefined);
   const icmp =
-    result && (!result.error || result.error === "TIMEOUT")
+    result &&
+    (result.error === "TIMEOUT" || (!result.error && result.code !== null))
       ? parsePing(result.stdout, count)
       : undefined;
   if (icmp?.received) return icmp;
