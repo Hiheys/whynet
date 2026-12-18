@@ -1,0 +1,4 @@
+Odpowiedź z 1.1.1.1: bajtów=32 czas<1ms TTL=55
+Upłynął limit czasu żądania.
+Odpowiedź czas=1,5ms
+Minimum = 0ms, Maksimum = 1ms, Średnia = 1ms

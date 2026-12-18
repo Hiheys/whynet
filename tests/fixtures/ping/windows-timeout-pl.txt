@@ -1,0 +1,1 @@
+Upłynął limit czasu żądania.

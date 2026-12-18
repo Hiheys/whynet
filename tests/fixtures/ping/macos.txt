@@ -1,0 +1,1 @@
+64 bytes icmp_seq=0 time=2.500 ms

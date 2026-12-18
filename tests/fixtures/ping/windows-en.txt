@@ -1,0 +1,3 @@
+Reply from 1.1.1.1: bytes=32 time=1ms TTL=55
+Reply time=2ms
+Reply time=3ms
