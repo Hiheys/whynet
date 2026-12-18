@@ -1,6 +1,6 @@
-# netcheck v0.0.1: implementation plan
+# whynet v0.0.1: implementation plan
 
-> Working name: `netcheck` (keep it in ONE constant, `src/meta.ts`, so it can be renamed later).
+> Working name: `whynet` (keep it in ONE constant, `src/meta.ts`, so it can be renamed later).
 > This document is a task spec for a coding agent. Follow it literally. If something is ambiguous, choose the simplest option that satisfies the acceptance criteria and note the decision in `DECISIONS.md`.
 
 ---
@@ -9,7 +9,7 @@
 
 A cross-platform CLI that answers one question: **"why doesn't my internet work (or why is it slow)?"**
 
-Running `npx netcheck` with no arguments performs a layered diagnosis (local interface → gateway → DNS → internet → HTTPS) and prints a **verdict first**, then details. It must work with **zero configuration, zero extra dependencies and no admin rights**.
+Running `npx whynet` with no arguments performs a layered diagnosis (local interface → gateway → DNS → internet → HTTPS) and prints a **verdict first**, then details. It must work with **zero configuration, zero extra dependencies and no admin rights**.
 
 ### In scope for v0.0.1
 1. Auto-detect: active interface + local IPv4, default gateway, system DNS servers.
@@ -43,7 +43,7 @@ Traceroute, `--watch`, `--share`, IPv6, MTU, VPN detection, captive portal detec
 ## 3. CLI contract
 
 ```
-netcheck [host] [options]
+whynet [host] [options]
 
   host                 Optional target (hostname or IP). Default: example.com for DNS/HTTPS tests.
 
@@ -65,7 +65,7 @@ Options
 ## 4. Project layout
 
 ```
-netcheck/
+whynet/
 ├── src/
 │   ├── cli.ts                 # entry: parse args, run, print, exit code
 │   ├── meta.ts                # NAME, VERSION (injected from package.json at build), REPO_URL
@@ -330,7 +330,7 @@ Every rule has a unit test with a minimal fixture context (at least one positive
 Order: header → **verdict block** → check table → footer.
 
 ```
- netcheck 0.0.1 · 2026-12-18 14:02 · target: example.com
+ whynet 0.0.1 · 2026-12-18 14:02 · target: example.com
 
  VERDICT  ✖ Internet works, but DNS is failing, so names do not resolve.
           → Set DNS to 1.1.1.1 / 8.8.8.8 or restart the router.
@@ -362,9 +362,9 @@ Order: header → **verdict block** → check table → footer.
    - any check `fail` or primary finding severity `fail` → `2`
    - else any `warn` → `1`
    - else `0`
-5. Every check call is wrapped in `safeRun(id, fn)` that catches exceptions and returns `{ status: "fail", reason: "exception", ... }` (log message only under `DEBUG=netcheck`).
+5. Every check call is wrapped in `safeRun(id, fn)` that catches exceptions and returns `{ status: "fail", reason: "exception", ... }` (log message only under `DEBUG=whynet`).
 
-`DEBUG=netcheck` env prints internal diagnostics (raw command output, timings) to stderr. Document it in CONTRIBUTING.
+`DEBUG=whynet` env prints internal diagnostics (raw command output, timings) to stderr. Document it in CONTRIBUTING.
 
 ---
 
@@ -373,11 +373,11 @@ Order: header → **verdict block** → check table → footer.
 `package.json` essentials:
 ```json
 {
-  "name": "netcheck",
+  "name": "whynet",
   "version": "0.0.1",
   "description": "One-command network diagnostics with a plain-language verdict.",
   "type": "module",
-  "bin": { "netcheck": "dist/cli.js" },
+  "bin": { "whynet": "dist/cli.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": {
@@ -396,7 +396,7 @@ Order: header → **verdict block** → check table → footer.
 (If `tsx` is not allowed, use `node --import` with built output or `tsup --watch`; do not add extra deps without logging in `DECISIONS.md`.)
 
 - `tsup.config.ts`: entry `src/cli.ts`, format `esm`, target `node20`, `banner: { js: "#!/usr/bin/env node" }`, clean, no sourcemap in publish, inject version from `package.json`.
-- Ensure `npm pack` produces a tarball where `npx ./netcheck-0.0.1.tgz` works on a clean machine.
+- Ensure `npm pack` produces a tarball where `npx ./whynet-0.0.1.tgz` works on a clean machine.
 - `.gitignore`: `node_modules`, `dist`, `*.tgz`, `.DS_Store`.
 - `LICENSE`: MIT, copyright holder placeholder `<YOUR NAME>`.
 
@@ -425,7 +425,7 @@ Required coverage (unit, no network):
 ## 14. README (skeleton to produce)
 
 1. One-line pitch + screenshot/terminal GIF placeholder (`docs/demo.gif` TODO).
-2. **Quick start:** `npx netcheck`.
+2. **Quick start:** `npx whynet`.
 3. What it checks (the layers, one sentence each).
 4. Example output (OK and a failure case).
 5. Options and exit codes.
@@ -436,7 +436,7 @@ Required coverage (unit, no network):
 10. Roadmap (traceroute, `--watch`, `--share`, binaries, AV mode).
 11. Contributing link, license.
 
-`CONTRIBUTING.md`: how to run tests, how to add a **rule** (copy a rule file, add i18n keys, add test), `DEBUG=netcheck`, commit convention (Conventional Commits).
+`CONTRIBUTING.md`: how to run tests, how to add a **rule** (copy a rule file, add i18n keys, add test), `DEBUG=whynet`, commit convention (Conventional Commits).
 
 ---
 
@@ -459,13 +459,13 @@ Work in this order. Each task ends with `typecheck`, `lint`, `test` passing.
 | 11 | Terminal + JSON reporters, ANSI helper, spinner, unicode fallback, `pause.ts` | Snapshot tests pass |
 | 12 | `cli.ts` wiring (`parseArgs`, flags, exit codes, `--help`) | CLI tests pass |
 | 13 | CI workflow | Green on all matrix entries |
-| 14 | README + CONTRIBUTING + final polish; `npm pack` smoke test | `npx ./netcheck-0.0.1.tgz` works from a clean temp dir |
+| 14 | README + CONTRIBUTING + final polish; `npm pack` smoke test | `npx ./whynet-0.0.1.tgz` works from a clean temp dir |
 
 ---
 
 ## 16. Acceptance criteria for v0.0.1
 
-- [ ] `npx netcheck` runs with no arguments on Windows 10/11, macOS and Ubuntu, without admin rights and without any prompt.
+- [ ] `npx whynet` runs with no arguments on Windows 10/11, macOS and Ubuntu, without admin rights and without any prompt.
 - [ ] Finishes in ≤ 15 s even with no network.
 - [ ] With no network: prints a clear verdict (`no-network` or `gateway-unreachable`), exit code 2, no stack traces.
 - [ ] With working network: prints `all-ok`, exit code 0.
@@ -480,8 +480,8 @@ Work in this order. Each task ends with `typecheck`, `lint`, `test` passing.
 1. Normal network → `all-ok`.
 2. Disable Wi-Fi / unplug cable → `no-network` / `gateway-unreachable`.
 3. Set DNS to an unreachable IP (e.g. `10.255.255.1`) → DNS rule fires.
-4. Run `netcheck expired.badssl.com` → `https-tls-error`.
-5. Run `netcheck 1.1.1.1` → works with an IP target.
+4. Run `whynet expired.badssl.com` → `https-tls-error`.
+5. Run `whynet 1.1.1.1` → works with an IP target.
 6. Run on a Polish-locale Windows machine → ping parsed, messages in Polish.
 7. Run through a corporate/blocked-ICMP network if available → `icmp-blocked` shown, no false "down".
 

@@ -1,4 +1,4 @@
-# netcheck
+# whynet
 
 Find out which part of your IPv4 connection is slow or failing and what to try next.
 
@@ -6,7 +6,7 @@ Find out which part of your IPv4 connection is slow or failing and what to try n
 
 ## Quick start
 
-With Node.js 20 or newer, once published, run `npx netcheck`. To try the local package before publication, run `npm ci`, `npm run build`, `npm pack` and `npx --yes ./netcheck-0.0.1.tgz`.
+With Node.js 20 or newer, run `npx whynet`. To try the local package from source, run `npm ci`, `npm run build`, `npm pack` and `npx --yes ./whynet-0.0.1.tgz`.
 
 ## How it works
 
@@ -36,7 +36,7 @@ VERDICT  Internet works, but DNS cannot resolve the name.
 
 ## Options
 
-`netcheck [host] [options]` accepts a hostname or IPv4 address. The default is example.com. An IP target still uses example.com for DNS.
+`whynet [host] [options]` accepts a hostname or IPv4 address. The default is example.com. An IP target still uses example.com for DNS.
 
 | Flag                   | Effect                                                                                    |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
@@ -51,12 +51,12 @@ Exit codes are 0 for success, 1 for warnings, 2 for failures and 64 for invalid 
 
 ## JSON
 
-Run `netcheck example.com --json`. A shortened example follows.
+Run `npx whynet example.com --json`. A shortened example follows.
 
 ```json
 {
   "schemaVersion": 1,
-  "tool": { "name": "netcheck", "version": "0.0.1" },
+  "tool": { "name": "whynet", "version": "0.0.1" },
   "startedAt": "2026-12-18T12:00:00.000Z",
   "target": "example.com",
   "platform": "win32",
@@ -75,7 +75,7 @@ Run `netcheck example.com --json`. A shortened example follows.
 }
 ```
 
-The timestamp is ISO UTC. Detection fields except dnsServers may be absent. Full reports have five checks, each with id, status (ok, warn, fail or skipped), durationMs and optional data and reason. Data contains local addressing, gateway ping statistics, DNS probes, internet TCP and ping results, or HTTPS timings and errors. Findings have stable message keys, optional actionKey and params, with up to three secondary findings. See [types](src/types.ts).
+The timestamp is ISO UTC. Detection fields except dnsServers may be absent. Full reports have five checks, each with id, status (ok, warn, fail or skipped), durationMs and optional data and reason. Data contains local addressing, gateway ping statistics, DNS probes, internet TCP and ping results, or HTTPS timings and errors. Findings have stable message keys, optional actionKey and params, with up to three secondary findings.
 
 ## Privacy and platforms
 
@@ -87,4 +87,4 @@ Windows, Linux and macOS require no administrator rights. Some networks filter I
 
 Traceroute, `--watch`, `--share`, standalone binaries and AV device mode.
 
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+MIT license

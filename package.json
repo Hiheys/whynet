@@ -1,10 +1,10 @@
 {
-  "name": "netcheck",
+  "name": "whynet",
   "version": "0.0.1",
   "description": "One-command network diagnostics with a plain-language verdict.",
   "type": "module",
   "bin": {
-    "netcheck": "dist/cli.js"
+    "whynet": "dist/cli.js"
   },
   "files": [
     "dist",
