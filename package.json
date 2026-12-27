@@ -2,6 +2,14 @@
   "name": "whynet",
   "version": "0.1.2",
   "description": "One-command network diagnostics with a plain-language verdict.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hiheys/whynet.git"
+  },
+  "homepage": "https://github.com/Hiheys/whynet#readme",
+  "bugs": {
+    "url": "https://github.com/Hiheys/whynet/issues"
+  },
   "type": "module",
   "bin": {
     "whynet": "dist/cli.js"
