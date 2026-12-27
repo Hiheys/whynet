@@ -1,6 +1,6 @@
 import { get } from "node:http";
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { open, readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { getServers, Resolver, lookup } from "node:dns/promises";
 import { connect, isIPv4 } from "node:net";
@@ -173,3 +173,10 @@ export const env: Env = {
       req.end();
     }),
 };
+export async function openLog(path: string) {
+  const file = await open(path, "a", 0o600);
+  return {
+    append: (event: object) => file.appendFile(JSON.stringify(event) + "\n"),
+    close: () => file.close(),
+  };
+}

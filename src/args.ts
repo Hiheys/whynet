@@ -5,6 +5,11 @@ import { detectLang, translate } from "./i18n";
 export function parse(args: string[]) {
   let lang = detectLang();
   try {
+    args = args.flatMap((arg, i) =>
+      args[i - 1] === "--watch" && /^\d+$/.test(arg)
+        ? ["--interval", arg]
+        : [arg],
+    );
     const { values: v, positionals } = parseArgs({
       args,
       allowPositionals: true,
@@ -14,6 +19,8 @@ export function parse(args: string[]) {
         json: { type: "boolean" },
         trace: { type: "boolean" },
         "no-trace": { type: "boolean" },
+        interval: { type: "string" },
+        log: { type: "string" },
         watch: { type: "boolean" },
         lang: { type: "string" },
         "no-color": { type: "boolean" },
@@ -26,12 +33,21 @@ export function parse(args: string[]) {
       throw Error();
     lang = detectLang(v.lang);
     if (
+      (!v.watch && (v.interval !== undefined || v.log !== undefined)) ||
       (v.share && v.json) ||
       (v.redact && !v.share) ||
       (v.trace && v["no-trace"]) ||
       (v.watch && (v.share || v.trace || v.json))
     )
       return { code: 64, text: translate(lang)("incompatible") } as const;
+    const interval = Number(v.interval ?? 10);
+    if (
+      v.interval !== undefined &&
+      (!/^\d+$/.test(v.interval) || interval < 2 || interval > 3600)
+    )
+      return { code: 64, text: translate(lang)("interval-error") } as const;
+    if (v.log === "")
+      return { code: 64, text: translate(lang)("log-error") } as const;
     const target = positionals[0] ?? DEFAULT_HOST;
     if (
       positionals.length > 1 ||
@@ -56,6 +72,8 @@ export function parse(args: string[]) {
       redact: !!v.redact,
       json: !!v.json,
       watch: !!v.watch,
+      interval: interval * 1000,
+      log: v.log,
       noColor: !!v["no-color"],
     } as const;
   } catch {

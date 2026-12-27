@@ -1,4 +1,16 @@
 export default {
+  "watch.status": "last check {time} UTC · {count} outages · {pct}% up",
+  "watch.summary":
+    "Watched {seconds} s · checks {ticks} · skipped {skipped} · outages {count} · longest {longest} s ({layer}) · availability {pct}%",
+  "gateway.down": "Router stopped responding.",
+  "dns.down": "DNS stopped answering.",
+  "internet.down": "Internet probe failed.",
+  "gateway.up": "Router responded again after {seconds} s.",
+  "dns.up": "DNS recovered after {seconds} s.",
+  "internet.up": "Internet recovered after {seconds} s.",
+  "public-up": "Cloudflare DNS still works.",
+  "log-error": "Cannot write to the --log file.",
+  "interval-error": "Use --interval with an integer from 2 to 3600.",
   report: "report",
   time: "Time",
   suggest: "Suggested action",
@@ -61,7 +73,7 @@ export default {
   "https-server-error": "{host} responded over HTTPS with HTTP {code}.",
   "https-server-error.action":
     "Check the site's status page or try again later.",
-  help: "[host] [options]\nIPv4 address or hostname (default {host})\n  --trace  Always trace the route\n  --no-trace  Disable tracing\n  --share  Markdown report (excludes --json)\n  --redact  With --share, hide interface and mask private IPs\n  --watch  Repeat after 5 s (Ctrl+C to stop, JSON Lines with --json)\n  --json  JSON output\n  --lang <en/pl>  Language (automatic by default)\n  --no-color  Disable colors\n  --timeout <sec>  Seconds per check (1-30, default 4)\n  -v, --version  Version\n  -h, --help  Help",
+  help: "[host] [options]\nIPv4 address or hostname (default {host})\n  --trace  Always trace the route\n  --no-trace  Disable tracing\n  --share  Markdown report (excludes --json)\n  --redact  With --share, hide interface and mask private IPs\n  --watch  Monitor until Ctrl+C (excludes --trace, --share, --json)\n  --interval <sec>  Watch interval (2-3600, default 10)\n  --log <file>  Append watch events as JSON Lines\n  --json  JSON output\n  --lang <en/pl>  Language (automatic by default)\n  --no-color  Disable colors\n  --timeout <sec>  Seconds per check (1-30, default 4)\n  -v, --version  Version\n  -h, --help  Help",
   "no-network": "No active IPv4 connection.",
   "no-network.action": "Check the cable or Wi-Fi and retry.",
   apipa:

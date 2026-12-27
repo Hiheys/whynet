@@ -1,4 +1,17 @@
 export default {
+  "watch.status":
+    "ostatni test {time} UTC · awarie {count} · dostępność {pct}%",
+  "watch.summary":
+    "Czas obserwacji {seconds} s · testy {ticks} · pominięte {skipped} · awarie {count} · najdłuższa {longest} s ({layer}) · dostępność {pct}%",
+  "gateway.down": "Router przestał odpowiadać.",
+  "dns.down": "DNS przestał odpowiadać.",
+  "internet.down": "Utracono połączenie z internetem.",
+  "gateway.up": "Router ponownie odpowiada po {seconds} s.",
+  "dns.up": "DNS ponownie odpowiada po {seconds} s.",
+  "internet.up": "Połączenie z internetem wróciło po {seconds} s.",
+  "public-up": "DNS Cloudflare nadal działa.",
+  "log-error": "Nie można zapisać danych do pliku --log.",
+  "interval-error": "Opcja --interval wymaga liczby całkowitej od 2 do 3600.",
   report: "raport",
   time: "Czas",
   suggest: "Zalecane działanie",
@@ -64,7 +77,7 @@ export default {
     "Serwer {host} odpowiedział przez HTTPS kodem HTTP {code}.",
   "https-server-error.action":
     "Sprawdź stronę stanu usługi lub spróbuj ponownie później.",
-  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --trace  Zawsze śledź trasę\n  --no-trace  Wyłącz śledzenie trasy\n  --share  Raport Markdown (wyklucza --json)\n  --redact  Z --share ukryj interfejs i zamaskuj prywatne IP\n  --watch  Powtarzaj po 5 s (Ctrl+C kończy, z --json po jednym wyniku w wierszu)\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
+  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --trace  Zawsze śledź trasę\n  --no-trace  Wyłącz śledzenie trasy\n  --share  Raport Markdown (wyklucza --json)\n  --redact  Z --share ukryj interfejs i zamaskuj prywatne IP\n  --watch  Monitoruj do Ctrl+C (wyklucza --trace, --share, --json)\n  --interval <s>  Odstęp pomiarów (2-3600, domyślnie 10)\n  --log <plik>  Dopisuj zdarzenia w formacie JSON Lines\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
   "no-network": "Brak aktywnego połączenia IPv4.",
   "no-network.action": "Sprawdź kabel lub Wi-Fi i spróbuj ponownie.",
   apipa: "Komputer ma adres 169.254.x.x. Serwer DHCP nie przydzielił adresu.",

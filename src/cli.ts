@@ -1,7 +1,7 @@
 import { share } from "./report/share";
 import { release } from "node:os";
 import { parse } from "./args";
-import { env, debug } from "./env";
+import { env, debug, openLog } from "./env";
 import { run } from "./run";
 import { shouldPause } from "./pause";
 import { translate, detectLang } from "./i18n";
@@ -51,7 +51,28 @@ async function main() {
   if (opts.watch) {
     const controller = new AbortController();
     process.once("SIGINT", () => controller.abort());
-    process.exit(await watch(measure, print, controller.signal));
+    let log;
+    try {
+      if (opts.log) log = await openLog(opts.log);
+    } catch {
+      console.error(translate(opts.lang)("log-error"));
+      process.exitCode = 64;
+      return;
+    }
+    try {
+      await watch(
+        env,
+        opts.interval,
+        opts.lang,
+        controller.signal,
+        (s) => process.stdout.write(s),
+        tty,
+        log?.append,
+      );
+    } finally {
+      await log?.close();
+    }
+    return;
   }
   const report = await measure();
   await print(report);
