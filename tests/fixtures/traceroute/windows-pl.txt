@@ -1,0 +1,4 @@
+Śledzenie trasy do 1.1.1.1
+ 1 <1 ms  1,5 ms  2 ms 192.168.1.1
+ 2 * * * Upłynął limit czasu żądania.
+ 3  3 ms 4 ms 5 ms 1.1.1.1
