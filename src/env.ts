@@ -1,3 +1,4 @@
+import { get } from "node:http";
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
@@ -93,6 +94,33 @@ export const env: Env = {
       socket
         .once("connect", () => done())
         .once("error", (e: NodeJS.ErrnoException) => done(e.code ?? "OTHER"));
+    }),
+  httpProbe: (url, timeout) =>
+    new Promise((resolve, reject) => {
+      const req = get(url, { family: 4, agent: false }, (res) => {
+        const status = res.statusCode ?? 0,
+          contentType = res.headers["content-type"],
+          redirectTo = res.headers.location;
+        let body = "";
+        function finish() {
+          clearTimeout(timer);
+          resolve({ status, body, contentType, redirectTo });
+          res.destroy();
+        }
+        res.once("error", reject);
+        if (status !== 200 || contentType?.includes("html")) return finish();
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => {
+          body += chunk;
+          if (body.length > 4096) finish();
+        });
+        res.once("end", finish);
+      });
+      const timer = setTimeout(
+        () => req.destroy(new Error("timeout")),
+        timeout,
+      );
+      req.once("error", reject).once("close", () => clearTimeout(timer));
     }),
   httpsProbe: (host, timeout) =>
     new Promise((resolve) => {

@@ -9,7 +9,7 @@ export interface CheckResult<T = unknown> {
 }
 
 export type CheckId =
-  "local" | "gateway" | "dns" | "internet" | "https" | "traceroute";
+  "local" | "gateway" | "dns" | "internet" | "https" | "traceroute" | "captive";
 
 export interface PingStats {
   sent: number;
@@ -86,6 +86,15 @@ export interface Env {
     port: number,
     timeoutMs: number,
   ): Promise<{ ok: boolean; ms?: number; errorCode?: string }>;
+  httpProbe(
+    url: string,
+    timeout: number,
+  ): Promise<{
+    status: number;
+    body: string;
+    contentType?: string;
+    redirectTo?: string;
+  }>;
   httpsProbe(host: string, timeoutMs: number): Promise<HttpsProbeResult>;
   now(): number;
 }

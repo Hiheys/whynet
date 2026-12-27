@@ -34,6 +34,7 @@ export function fake(overrides: Partial<Env> = {}): Context {
       execStream: async () => ({ code: null, stdout: "", error: "ENOENT" }),
       tcpConnect: async () => ({ ok: true, ms: 5 }),
       resolve4: async () => ({ addresses: ["1.2.3.4"], ms: 7 }),
+      httpProbe: async () => ({ status: 200, body: "success" }),
       httpsProbe: async () => ({
         statusCode: 200,
         tlsMs: 10,

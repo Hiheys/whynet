@@ -30,6 +30,7 @@ export function terminal(
   function details(c: CheckResult) {
     if (!c.data) return c.reason ?? t(c.status);
     switch (c.id) {
+      case "captive":
       case "traceroute":
         return t(c.status);
       case "local":
