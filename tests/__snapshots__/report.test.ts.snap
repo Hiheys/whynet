@@ -7,7 +7,7 @@ VERDICT  Everything looks fine.
 
 ✔ Local network   Ethernet • 192.168.1.5
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
-✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
 ✔ HTTPS           example.com • 200 • cert 90 days"
 `;
@@ -20,7 +20,7 @@ VERDICT  The certificate for example.com expires soon.
 
 ✔ Local network   Ethernet • 192.168.1.5
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
-✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
 ⚠ HTTPS           example.com • 302 • cert 5 days"
 `;
@@ -33,7 +33,7 @@ VERDICT  example.com responded over HTTPS with HTTP 503.
 
 ✔ Local network   Ethernet • 192.168.1.5
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
-✔ DNS             system 192.168.1.1: 7 ms • system-os: 7 ms • 1.1.1.1: 7 ms • 8.8.8.8: 7 ms
+✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
 ✖ HTTPS           example.com • 503 • cert 90 days"
 `;

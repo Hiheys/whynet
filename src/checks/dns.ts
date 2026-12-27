@@ -9,12 +9,21 @@ export async function dns({
   const domain = isIPv4(target) ? DEFAULT_HOST : target;
   const probes = await Promise.all(
     ["system", "system-os", ...PUBLIC].map(
-      async (resolver): Promise<DnsProbe> => {
+      async (resolver, index): Promise<DnsProbe> => {
+        const label = ["dns.system", "dns.os", "dns.cloudflare", "dns.google"][
+          index
+        ]!;
         try {
           const result = await env.resolve4(domain, resolver, timeoutMs);
-          return { resolver, ok: result.addresses.length > 0, ...result };
+          return {
+            label,
+            resolver,
+            ok: result.addresses.length > 0,
+            ...result,
+          };
         } catch (error) {
           return {
+            label,
             resolver,
             ok: false,
             errorCode: (error as NodeJS.ErrnoException)?.code ?? "OTHER",

@@ -25,3 +25,14 @@ test.each([200, 503, 302])("report %i", async (statusCode) => {
     exitCode: statusCode === 200 ? 0 : statusCode === 302 ? 1 : 2,
   });
 });
+test("DNS labels and unique server", async () => {
+  const r = await run(
+    fake({ dnsServers: () => ["8.8.8.8", "1.1.1.1", "8.8.8.8"] }),
+  );
+  const row = terminal(r, "en")
+    .split("\n")
+    .find((x) => x.includes("System ("))!;
+  expect(row.split("8.8.8.8")).toHaveLength(2);
+  expect(row).toMatch(/System .*\+1 more.*OS resolver.*Cloudflare.*Google/);
+  expect(r.detected.dnsServers).toHaveLength(3);
+});

@@ -38,17 +38,26 @@ export function terminal(
         );
       case "gateway":
         return r.detected.gateway + sep + ping(c.data as Ping);
-      case "dns":
+      case "dns": {
+        const [first, ...rest] = [...new Set(r.detected.dnsServers)];
         return (c.data as { probes: DnsProbe[] }).probes
-          .map(
-            (p) =>
-              (p.resolver === "system"
-                ? "system " + r.detected.dnsServers.join(", ")
-                : p.resolver) +
-              ": " +
-              (p.ok ? ms(p.ms) : (p.errorCode ?? t("fail"))),
-          )
+          .map((p) => {
+            const server =
+              p.resolver === "system" && first
+                ? " (" +
+                  first +
+                  (rest.length ? " " + t("dns.more", { n: rest.length }) : "") +
+                  ")"
+                : "";
+            const value = p.ok
+              ? ms(p.ms)
+              : /TIME(?:D)?OUT/.test(p.errorCode ?? "")
+                ? t("timeout")
+                : (p.errorCode ?? t("fail"));
+            return t(p.label) + server + " " + value;
+          })
           .join(sep);
+      }
       case "internet": {
         const { tcp, ping: p } = c.data as Internet;
         return [

@@ -22,6 +22,7 @@ export interface PingStats {
 }
 
 export interface DnsProbe {
+  label: string;
   resolver: "system" | string; // "system" or IP like "1.1.1.1"
   ok: boolean;
   ms?: number;

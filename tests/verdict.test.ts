@@ -24,6 +24,7 @@ const cases: Record<string, (c: RuleContext) => void> = {
     (c.dns.data = {
       probes: ["system", "system-os", "1.1.1.1"].map((resolver, i) => ({
         resolver,
+        label: resolver,
         ok: i === 2,
       })),
     }),

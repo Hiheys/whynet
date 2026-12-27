@@ -1,4 +1,10 @@
 export default {
+  "dns.system": "System",
+  "dns.os": "Resolver systemowy",
+  "dns.more": "+{n} więcej",
+  "dns.cloudflare": "Cloudflare",
+  "dns.google": "Google",
+  timeout: "limit czasu",
   local: "Sieć lokalna",
   gateway: "Brama",
   dns: "DNS",
