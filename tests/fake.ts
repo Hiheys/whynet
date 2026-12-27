@@ -31,6 +31,7 @@ export function fake(overrides: Partial<Env> = {}): Context {
             ? "0.0.0.0 0.0.0.0 " + gateway + " " + localIp + " 1"
             : "time=2ms\n".repeat(3),
       }),
+      execStream: async () => ({ code: null, stdout: "", error: "ENOENT" }),
       tcpConnect: async () => ({ ok: true, ms: 5 }),
       resolve4: async () => ({ addresses: ["1.2.3.4"], ms: 7 }),
       httpsProbe: async () => ({

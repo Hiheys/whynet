@@ -16,9 +16,12 @@ export const env: Env = {
   networkInterfaces,
   dnsServers: getServers,
   readFile: (path) => readFile(path, "utf8").catch(() => undefined),
-  exec: (cmd, args, timeout) =>
+  exec: (cmd, args, timeoutMs) =>
+    env.execStream(cmd, args, { timeoutMs, onLine: () => {} }),
+  execStream: (cmd, args, { timeoutMs: timeout, onLine }) =>
     new Promise((resolve) => {
-      execFile(
+      let pending = "";
+      const child = execFile(
         cmd,
         args,
         {
@@ -28,6 +31,7 @@ export const env: Env = {
           env: { ...process.env, LC_ALL: "C" },
         },
         (err, stdout) => {
+          if (pending) onLine(pending);
           debug(cmd, stdout);
           resolve({
             stdout,
@@ -42,6 +46,14 @@ export const env: Env = {
           });
         },
       );
+      child.stdout?.on("data", (chunk: Buffer | string) => {
+        const lines = (
+          pending +
+          (typeof chunk === "string" ? chunk : chunk.toString("latin1"))
+        ).split(/\r?\n/);
+        pending = lines.pop() ?? "";
+        for (const line of lines) onLine(line);
+      });
     }),
   async resolve4(host, server, timeout) {
     const start = Date.now();

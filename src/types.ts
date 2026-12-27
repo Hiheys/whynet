@@ -67,6 +67,11 @@ export interface Env {
     code: number | null;
     error?: "ENOENT" | "TIMEOUT" | "OTHER";
   }>;
+  execStream(
+    cmd: string,
+    args: string[],
+    options: { timeoutMs: number; onLine: (line: string) => void },
+  ): ReturnType<Env["exec"]>;
   readFile(path: string): Promise<string | undefined>;
   networkInterfaces: typeof import("node:os").networkInterfaces;
   dnsServers(): string[];

@@ -9,3 +9,7 @@
 - Require interactive streams in addition to the Windows environment heuristic to avoid blocking pipelines. Time in the header is UTC.
 
 - For short deadlines, reduce the number of ping requests to fit the budget. Skip the Windows pause when launched through npm or npx.
+
+## 0.1.2
+
+- Env.execStream uses execFile with its built-in process timeout and forwards complete lines plus any final fragment. The callback also returns partial stdout after a timeout.
