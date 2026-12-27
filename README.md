@@ -91,21 +91,21 @@ VERDICT  Internet works, but DNS cannot resolve the name.
 
 `whynet [host] [options]` accepts a hostname or IPv4 address. The default is example.com. An IP target still uses example.com for DNS.
 
-| Flag                   | Effect                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------- |
-| --json                 | Print schema 1 JSON only                                                                  |
-| --watch | Monitor until Ctrl+C. Incompatible with --trace, --share and --json |
-| --interval N | Watch interval in seconds (2–3600, default 10) |
-| --log FILE | Append watch events and a summary to a local JSON Lines file |
-| --trace | Force traceroute and show all hops |
-| --no-trace | Disable traceroute |
-| --share | Markdown report for a ticket. Incompatible with --json |
-| --redact | With --share, hide interface names and mask private and CGNAT addresses |
-| --lang en or --lang pl | Override automatic language selection                                                     |
-| --no-color             | Disable colors, as does NO_COLOR or redirected output                                     |
+| Flag                   | Effect                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| --json                 | Print schema 1 JSON only                                                              |
+| --watch                | Monitor until Ctrl+C. Incompatible with --trace, --share and --json                   |
+| --interval N           | Watch interval in seconds (2–3600, default 10)                                        |
+| --log FILE             | Append watch events and a summary to a local JSON Lines file                          |
+| --trace                | Force traceroute and show all hops                                                    |
+| --no-trace             | Disable traceroute                                                                    |
+| --share                | Markdown report for a ticket. Incompatible with --json                                |
+| --redact               | With --share, hide interface names and mask private and CGNAT addresses               |
+| --lang en or --lang pl | Override automatic language selection                                                 |
+| --no-color             | Disable colors, as does NO_COLOR or redirected output                                 |
 | --timeout N            | Integer seconds per check, 1–30, default 4. 15 seconds overall, up to 25 with tracing |
-| -h, --help             | Show help                                                                                 |
-| -v, --version          | Print version                                                                             |
+| -h, --help             | Show help                                                                             |
+| -v, --version          | Print version                                                                         |
 
 Exit codes are 0 for success, 1 for warnings, 2 for failures and 64 for invalid arguments.
 

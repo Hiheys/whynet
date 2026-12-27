@@ -4,9 +4,19 @@ import assert from "node:assert/strict";
 
 function invoke(...args) {
   return new Promise((resolve, reject) => {
-    execFile(
+    const watching = args.includes("--watch");
+    // Windows child.kill("SIGINT") force-terminates Node. Exercise the same
+    // process event from a test-only preload on that platform.
+    const windowsWatch = watching && process.platform === "win32";
+    const preload = windowsWatch
+      ? [
+          "--import",
+          "data:text/javascript,setTimeout(()=>process.emit('SIGINT'),5000)",
+        ]
+      : [];
+    const child = execFile(
       process.execPath,
-      ["dist/cli.js", ...args],
+      [...preload, "dist/cli.js", ...args],
       { timeout: 28000 },
       (error, stdout, stderr) => {
         if (error && (error.killed || typeof error.code !== "number"))
@@ -14,6 +24,10 @@ function invoke(...args) {
         resolve({ code: error?.code ?? 0, stdout, stderr });
       },
     );
+    if (watching && !windowsWatch) {
+      const timer = setTimeout(() => child.kill("SIGINT"), 5000);
+      child.once("close", () => clearTimeout(timer));
+    }
   });
 }
 const version = await invoke("--version");
@@ -40,3 +54,12 @@ assert.deepEqual(
   report.checks.slice(0, 6).map((check) => check.id),
   ["local", "gateway", "dns", "internet", "https", "captive"],
 );
+assert.equal(report.checks[6].id, "traceroute");
+const shared = await invoke("--share");
+assert.ok([0, 1, 2].includes(shared.code));
+assert.ok(shared.stdout.startsWith("**whynet report**"));
+assert.equal(shared.stderr, "");
+const watch = await invoke("--watch", "--interval", "2", "--lang", "en");
+assert.equal(watch.code, 0);
+assert.match(watch.stdout, /Watched .*checks [1-9].*availability/);
+console.log("Watch summary verified");

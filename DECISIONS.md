@@ -17,3 +17,4 @@
 - A silent first hop with no later replies triggers the gateway rule. Later trailing losses point to the last responder. Private addresses suggest NAT but do not prove it. HTTP portal detection uses node:http and reads only a small response sample.
 - Watch uses --interval as its documented syntax and accepts a numeric argument immediately after --watch. Only system DNS determines DNS availability. Cloudflare adds context. Count layer outages separately, but subtract overlapping downtime once. Measure from confirmed transitions.
 - Share defaults to English unless --lang is supplied. Mask RFC1918 and shared CGNAT addresses throughout the output. Use actual Hiheys project links and the full public CI matrix.
+- Smoke tests send SIGINT on Unix. On Windows the smoke test emits the equivalent Node event from a test-only preload because child.kill terminates the process without running cleanup. The CLI itself handles console Ctrl+C on all platforms.
