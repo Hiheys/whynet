@@ -26,11 +26,35 @@ For slow sites, the JSON report separates DNS lookup, TCP connection and TLS han
 
 The CLI has zero runtime dependencies. It understands English and Polish Windows ping output, and you can choose the report language independently with `--lang en` or `--lang pl`.
 
-## Monitor intermittent problems
+<!-- TODO: docs/demo.gif -->
 
-Run `npx whynet --watch` to repeat the checks until you press Ctrl+C. Each round starts five seconds after the previous report finishes. The 15-second deadline applies to each round. Each round repeats the network probes, including public DNS lookups.
+## Catching intermittent problems
 
-Use `npx whynet --watch --json` for JSON Lines. Each line contains a complete report with its own timestamp, verdict and exit code. On Ctrl+C the CLI returns the last printed report's exit code, or 130 if no report was printed.
+```sh
+npx whynet --watch --interval 5 --log events.jsonl
+```
+
+Every five seconds this checks the gateway, DNS for example.com (system and Cloudflare) and TCP to 1.1.1.1:443. Watch uses these fixed targets even if you supply a host. Each probe gets half the interval, capped at two seconds. A slow check skips the next scheduled tick. Watch omits HTTPS, portal detection and tracing.
+
+Two consecutive failures mark a layer down. One successful check brings it back up. System DNS determines DNS availability. Cloudflare helps explain failures. The terminal shows a live status line. Redirected output contains only changes and the final summary. Press Ctrl+C to finish with exit code 0.
+
+```text
+2026-12-27T14:02:11.000Z DNS stopped answering. Cloudflare DNS still works.
+2026-12-27T14:02:19.000Z DNS recovered after 8 s.
+Watched 600 s · checks 120 · skipped 0 · outages 1 · longest 8 s (DNS) · availability 98.7%
+```
+
+The optional log appends one JSON object per line. A transition records time in UTC, layer, direction and milliseconds in the previous state. Recovery includes outage duration. The summary counts outages per layer and measures availability as the percentage of time all layers were up. Overlapping downtime counts once.
+
+```jsonl
+{"type":"transition","ts":"2026-12-27T14:02:11.000Z","layer":"dns","from":"up","to":"down","afterMs":11000}
+{"type":"transition","ts":"2026-12-27T14:02:19.000Z","layer":"dns","from":"down","to":"up","afterMs":8000,"outageMs":8000}
+{"type":"summary","ts":"2026-12-27T14:12:00.000Z","watchedMs":600000,"ticks":120,"skippedTicks":0,"outages":1,"longestMs":8000,"longestLayer":"dns","availabilityPct":98.7,"down":[]}
+```
+
+## Sharing a diagnosis
+
+Run `npx whynet --share --redact` for Markdown you can review and paste into a ticket. The report defaults to English. Add `--lang pl` for Polish. Without `--redact` it includes interface names and complete IPs. Redaction removes interface names and masks the last octet of private and CGNAT addresses, including in route tables. Review public addresses and hostnames before sharing.
 
 ## How it works
 
@@ -42,7 +66,12 @@ Interface → Gateway → DNS → Internet → HTTPS
 4. Internet probes test TCP port 443 on 1.1.1.1 and 8.8.8.8 and ping 1.1.1.1.
 5. HTTPS sends HEAD, validates the certificate and measures connection and response times without following redirects.
 
-After local detection the remaining checks run concurrently. A failed target can indicate a site-specific problem. An unresolvable name alone does not establish a DNS outage.
+6. A connectivity check looks for redirects or an unexpected page that may indicate a Wi-Fi sign-in portal.
+7. Traceroute runs after gateway, internet or HTTPS warnings or failures, or DNS failure. Use `--trace` to always show hops or `--no-trace` to disable it. The CLI traces 1.1.1.1 and then a distinct IPv4 address for an explicitly supplied target if available. Both share 12 seconds and a 12-hop limit per route.
+
+A silent intermediate hop alone is harmless. A sustained rise of at least 80 ms across responding hops triggers a warning. A silent tail can indicate filtering or a broken route. Two private hops suggest possible double NAT or CGNAT and do not change the exit code. Missing trace tools or inconclusive partial results may skip the route check.
+
+After local detection the base checks run concurrently. A failed target can indicate a site-specific problem. An unresolvable name alone does not establish a DNS outage.
 
 ## Example verdicts
 
@@ -65,10 +94,16 @@ VERDICT  Internet works, but DNS cannot resolve the name.
 | Flag                   | Effect                                                                                    |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
 | --json                 | Print schema 1 JSON only                                                                  |
-| --watch                | Repeat checks with a five-second pause. Combine with --json for JSON Lines                |
+| --watch | Monitor until Ctrl+C. Incompatible with --trace, --share and --json |
+| --interval N | Watch interval in seconds (2–3600, default 10) |
+| --log FILE | Append watch events and a summary to a local JSON Lines file |
+| --trace | Force traceroute and show all hops |
+| --no-trace | Disable traceroute |
+| --share | Markdown report for a ticket. Incompatible with --json |
+| --redact | With --share, hide interface names and mask private and CGNAT addresses |
 | --lang en or --lang pl | Override automatic language selection                                                     |
 | --no-color             | Disable colors, as does NO_COLOR or redirected output                                     |
-| --timeout N            | Integer seconds per check, 1–30, default 4. The overall diagnostic deadline is 15 seconds |
+| --timeout N            | Integer seconds per check, 1–30, default 4. 15 seconds overall, up to 25 with tracing |
 | -h, --help             | Show help                                                                                 |
 | -v, --version          | Print version                                                                             |
 
@@ -100,17 +135,17 @@ Run `npx whynet example.com --json`. A shortened example follows.
 }
 ```
 
-The timestamp is ISO UTC. Detection fields except dnsServers may be absent. Full reports have five checks, each with id, status (ok, warn, fail or skipped), durationMs and optional data and reason. Data contains local addressing, gateway ping statistics, DNS probes, internet TCP and ping results, or HTTPS timings and errors. Findings have stable message keys, optional actionKey and params, with up to three secondary findings.
+The timestamp is ISO UTC. Detection fields except dnsServers may be absent. Reports include the five base checks, captive and traceroute results (one per traced destination, or a skipped entry), each with id, status (ok, warn, fail or skipped), durationMs and optional data and reason. Data contains local addressing, gateway ping statistics, DNS probes, internet TCP and ping results, or HTTPS timings and errors. Findings have stable message keys, optional actionKey and params, with up to three secondary findings.
 
 ## Privacy and platforms
 
-No telemetry. Only the diagnostic probes leave your machine. The hostname goes to system and public DNS resolvers and the HTTPS target receives a request. Reports can include private network addresses.
+No telemetry. Watch logs and share reports stay local. The portal check sends one plain HTTP GET to http://detectportal.firefox.com/success.txt and does not follow redirects. This is the only additional third-party web request beyond the probes described above. Raw JSON may include the portal redirect URL. The hostname goes to system and public DNS resolvers and the HTTPS target receives a request. Reports can include private network addresses.
 
 Windows, Linux and macOS require no administrator rights. Some networks filter ICMP. Successful TCP fallback shows connectivity even when ping fails. A router filtering both ICMP and TCP 443 can appear offline. Windows consoles without a recognized terminal environment may pause for Enter. JSON never pauses.
 
 ## Roadmap
 
-Traceroute, `--share`, standalone binaries and AV device mode.
+Standalone binaries and AV device mode.
 
 ## Contributing
 
