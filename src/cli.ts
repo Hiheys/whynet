@@ -1,3 +1,5 @@
+import { share } from "./report/share";
+import { release } from "node:os";
 import { parse } from "./args";
 import { env, debug } from "./env";
 import { run } from "./run";
@@ -19,24 +21,29 @@ async function main() {
   const color = tty && !opts.noColor && process.env.NO_COLOR === undefined;
   const measure = async () => {
     const spin =
-      tty && process.stderr.isTTY && !opts.json
+      tty && process.stderr.isTTY && !opts.json && !opts.share
         ? spinner(opts.lang, (s) => process.stderr.write(s))
         : undefined;
     return run({ ...opts, env }, spin?.progress).finally(() => spin?.stop());
   };
   const print = async (report: Report) => {
-    const output = opts.json
-      ? opts.watch
-        ? JSON.stringify(report)
-        : json(report)
-      : terminal(
-          report,
-          opts.lang,
-          color,
-          tty,
-          unicode(env.platform, process.env),
-          opts.trace === "always",
-        );
+    const output = opts.share
+      ? share(report, opts.lang, opts.redact, {
+          node: process.versions.node,
+          arch: process.arch,
+          release: release(),
+          zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        })
+      : opts.json
+        ? json(report)
+        : terminal(
+            report,
+            opts.lang,
+            color,
+            tty,
+            unicode(env.platform, process.env),
+            opts.trace === "always",
+          );
     await new Promise<void>((resolve) =>
       process.stdout.write(output + "\n", () => resolve()),
     );
@@ -51,7 +58,7 @@ async function main() {
   if (
     tty &&
     process.stdin.isTTY &&
-    shouldPause(opts.json, env.platform, process.env)
+    shouldPause(opts.json || opts.share, env.platform, process.env)
   ) {
     console.log(translate(opts.lang)("pause"));
     await new Promise((resolve) => process.stdin.once("data", resolve));

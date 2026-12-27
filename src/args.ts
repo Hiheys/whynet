@@ -9,6 +9,8 @@ export function parse(args: string[]) {
       args,
       allowPositionals: true,
       options: {
+        share: { type: "boolean" },
+        redact: { type: "boolean" },
         json: { type: "boolean" },
         trace: { type: "boolean" },
         "no-trace": { type: "boolean" },
@@ -23,6 +25,13 @@ export function parse(args: string[]) {
     if (v.lang !== undefined && v.lang !== "pl" && v.lang !== "en")
       throw Error();
     lang = detectLang(v.lang);
+    if (
+      (v.share && v.json) ||
+      (v.redact && !v.share) ||
+      (v.trace && v["no-trace"]) ||
+      (v.watch && (v.share || v.trace || v.json))
+    )
+      return { code: 64, text: translate(lang)("incompatible") } as const;
     const target = positionals[0] ?? DEFAULT_HOST;
     if (
       positionals.length > 1 ||
@@ -42,7 +51,9 @@ export function parse(args: string[]) {
       explicitTarget: !!positionals.length,
       trace: v.trace ? "always" : v["no-trace"] ? "never" : "auto",
       timeoutMs: Number(v.timeout) * 1000,
-      lang,
+      lang: v.share && !v.lang ? "en" : lang,
+      share: !!v.share,
+      redact: !!v.redact,
       json: !!v.json,
       watch: !!v.watch,
       noColor: !!v["no-color"],

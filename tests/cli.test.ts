@@ -16,3 +16,10 @@ test("flags", () => {
   expect(parse(["--lang", "pl"]).lang).toBe("pl");
   expect(shouldPause(true, "win32", {})).toBe(false);
 });
+test.each([
+  "--json --share",
+  "--watch --share",
+  "--watch --trace",
+  "--trace --no-trace",
+  "--redact",
+])("incompatible %s", (args) => expect(parse(args.split(" ")).code).toBe(64));

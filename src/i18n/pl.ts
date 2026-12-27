@@ -1,4 +1,13 @@
 export default {
+  report: "raport",
+  time: "Czas",
+  suggest: "Zalecane działanie",
+  check: "Test",
+  status: "Stan",
+  details: "Szczegóły",
+  hop: "Skok",
+  incompatible:
+    "Tych opcji nie można użyć razem. Sprawdź dozwolone połączenia w --help.",
   reached: "osiągnięto cel",
   unreached: "nie osiągnięto celu",
   silent: "brak odpowiedzi",
@@ -55,7 +64,7 @@ export default {
     "Serwer {host} odpowiedział przez HTTPS kodem HTTP {code}.",
   "https-server-error.action":
     "Sprawdź stronę stanu usługi lub spróbuj ponownie później.",
-  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --watch  Powtarzaj po 5 s (Ctrl+C kończy, z --json po jednym wyniku w wierszu)\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
+  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --trace  Zawsze śledź trasę\n  --no-trace  Wyłącz śledzenie trasy\n  --share  Raport Markdown (wyklucza --json)\n  --redact  Z --share ukryj interfejs i zamaskuj prywatne IP\n  --watch  Powtarzaj po 5 s (Ctrl+C kończy, z --json po jednym wyniku w wierszu)\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
   "no-network": "Brak aktywnego połączenia IPv4.",
   "no-network.action": "Sprawdź kabel lub Wi-Fi i spróbuj ponownie.",
   apipa: "Komputer ma adres 169.254.x.x. Serwer DHCP nie przydzielił adresu.",

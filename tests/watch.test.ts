@@ -4,12 +4,9 @@ import { run } from "../src/run";
 import { watch } from "../src/watch";
 import { fake } from "./fake";
 
-test("watch is opt-in and accepts JSON output", () => {
+test("watch is opt-in and excludes JSON output", () => {
   expect(parse([]).watch).toBe(false);
-  expect(parse(["--watch", "--json"])).toMatchObject({
-    watch: true,
-    json: true,
-  });
+  expect(parse(["--watch", "--json"]).code).toBe(64);
 });
 
 test("watch waits five seconds after output, then stops during the next pause", async () => {

@@ -10,19 +10,8 @@ import type { Internet } from "../checks/internet";
 import type { Ping } from "../checks/ping";
 import { translate, type Lang } from "../i18n";
 import { paint } from "./ansi";
-export function terminal(
-  r: Report,
-  lang: Lang,
-  color = false,
-  tty = false,
-  unicode = true,
-  forced = false,
-) {
-  const t = translate(lang),
-    sep = unicode ? " • " : " | ",
-    symbol = unicode
-      ? { ok: "✔", fail: "✖", warn: "⚠", skipped: "-" }
-      : { ok: "[OK]", fail: "[XX]", warn: "[!!]", skipped: "[--]" };
+export function describe(r: Report, lang: Lang, sep: string) {
+  const t = translate(lang);
   const ms = (n?: number) => (n === undefined ? "-" : Math.round(n) + " ms");
   const ping = (p: Ping) =>
     [
@@ -102,6 +91,23 @@ export function terminal(
       }
     }
   }
+
+  return details;
+}
+export function terminal(
+  r: Report,
+  lang: Lang,
+  color = false,
+  tty = false,
+  unicode = true,
+  forced = false,
+) {
+  const t = translate(lang),
+    sep = unicode ? " • " : " | ",
+    symbol = unicode
+      ? { ok: "✔", fail: "✖", warn: "⚠", skipped: "-" }
+      : { ok: "[OK]", fail: "[XX]", warn: "[!!]", skipped: "[--]" };
+  const details = describe(r, lang, sep);
   const lines = [
     [
       r.tool.name + " " + r.tool.version,
@@ -156,7 +162,8 @@ export function terminal(
               "  " +
               h.ip +
               "  " +
-              ms(average(h)) +
+              Math.round(average(h)) +
+              " ms" +
               (h.hop + 1 === firstBadHop ? "  " + t("lastHop") : ""),
           );
       }
