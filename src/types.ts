@@ -8,7 +8,8 @@ export interface CheckResult<T = unknown> {
   reason?: string; // machine-readable reason for skipped/fail, e.g. "ping-unavailable"
 }
 
-export type CheckId = "local" | "gateway" | "dns" | "internet" | "https";
+export type CheckId =
+  "local" | "gateway" | "dns" | "internet" | "https" | "traceroute";
 
 export interface PingStats {
   sent: number;

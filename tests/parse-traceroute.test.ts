@@ -1,3 +1,4 @@
+import { interpret } from "../src/checks/traceroute";
 import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
 import { parseTraceroute } from "../src/checks/parse-traceroute";
@@ -27,4 +28,13 @@ test("Windows times and silent hops", async () => {
 test("partial final line", async () => {
   expect((await fixture("partial")).hops).toHaveLength(2);
   expect((await fixture("dead")).reachedDestination).toBe(false);
+});
+test("path interpretation", async () => {
+  expect(interpret(await fixture("windows-pl")).firstBadHop).toBeUndefined();
+  expect(interpret(await fixture("dead")).firstBadHop).toBe(3);
+  expect(interpret(await fixture("partial")).firstBadHop).toBeUndefined();
+  const p = await fixture("jump");
+  expect(interpret(p).latencyJumpHop).toBe(2);
+  p.hops[3]!.rttMs = [4];
+  expect(interpret(p).latencyJumpHop).toBeUndefined();
 });
