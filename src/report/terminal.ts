@@ -1,3 +1,4 @@
+import { average, type Trace } from "../checks/traceroute";
 import type {
   Report,
   CheckResult,
@@ -15,6 +16,7 @@ export function terminal(
   color = false,
   tty = false,
   unicode = true,
+  forced = false,
 ) {
   const t = translate(lang),
     sep = unicode ? " • " : " | ",
@@ -28,11 +30,18 @@ export function terminal(
       Math.round(p.lossPct) + "% " + t("loss"),
     ].join(sep);
   function details(c: CheckResult) {
-    if (!c.data) return c.reason ?? t(c.status);
+    if (!c.data) return t(c.reason ?? c.status);
     switch (c.id) {
       case "captive":
-      case "traceroute":
-        return t(c.status);
+        return t(c.reason ?? c.status);
+      case "traceroute": {
+        const route = c.data as Trace;
+        return (
+          route.target +
+          " " +
+          t(route.reachedDestination ? "reached" : "unreached")
+        );
+      }
       case "local":
         return (
           [r.detected.interface, r.detected.localIp]
@@ -115,13 +124,44 @@ export function terminal(
       );
   }
   lines.push("");
-  for (const c of r.checks)
+  for (const c of r.checks) {
+    if (
+      c.id === "traceroute" &&
+      ["disabled", "not-needed"].includes(c.reason ?? "")
+    )
+      continue;
     lines.push(
       paint(symbol[c.status], c.status, color) +
         " " +
         t(c.id).padEnd(16) +
         details(c),
     );
+    if (c.id === "traceroute" && c.data && (forced || c.status !== "ok")) {
+      const { hops, firstBadHop } = c.data as Trace;
+      for (let i = 0; i < hops.length; i++) {
+        const h = hops[i]!;
+        if (!h.ip) {
+          while (i + 1 < hops.length && !hops[i + 1]?.ip) i++;
+          lines.push(
+            "    " +
+              h.hop +
+              (h.hop === hops[i]!.hop ? "" : "-" + hops[i]!.hop) +
+              "  " +
+              t("silent"),
+          );
+        } else
+          lines.push(
+            "    " +
+              h.hop +
+              "  " +
+              h.ip +
+              "  " +
+              ms(average(h)) +
+              (h.hop + 1 === firstBadHop ? "  " + t("lastHop") : ""),
+          );
+      }
+    }
+  }
   if (tty) lines.push("", t("hint"));
   return lines.join("\n");
 }

@@ -1,4 +1,11 @@
 export default {
+  reached: "reached",
+  unreached: "not reached",
+  silent: "no response",
+  lastHop: "last responding hop",
+  portal: "sign-in likely required",
+  "traceroute-unavailable": "traceroute unavailable",
+  unreachable: "unreachable",
   "route-near": "Check your router, modem and ISP uplink.",
   "route-far": "Contact your ISP with the trace for this part of the path.",
   "route-latency-far":

@@ -10,6 +10,8 @@ export function parse(args: string[]) {
       allowPositionals: true,
       options: {
         json: { type: "boolean" },
+        trace: { type: "boolean" },
+        "no-trace": { type: "boolean" },
         watch: { type: "boolean" },
         lang: { type: "string" },
         "no-color": { type: "boolean" },
@@ -37,6 +39,8 @@ export function parse(args: string[]) {
       } as const;
     return {
       target,
+      explicitTarget: !!positionals.length,
+      trace: v.trace ? "always" : v["no-trace"] ? "never" : "auto",
       timeoutMs: Number(v.timeout) * 1000,
       lang,
       json: !!v.json,

@@ -109,6 +109,8 @@ export interface HttpsProbeResult {
   errorCode?: string;
 }
 export interface Context {
+  trace?: "auto" | "always" | "never";
+  explicitTarget?: boolean;
   env: Env;
   detected: Report["detected"];
   target: string;

@@ -7,7 +7,7 @@ function invoke(...args) {
     execFile(
       process.execPath,
       ["dist/cli.js", ...args],
-      { timeout: 17000 },
+      { timeout: 28000 },
       (error, stdout, stderr) => {
         if (error && (error.killed || typeof error.code !== "number"))
           return reject(error);
@@ -37,6 +37,6 @@ const report = JSON.parse(stdout);
 assert.equal(report.schemaVersion, 1);
 assert.equal(report.exitCode, code);
 assert.deepEqual(
-  report.checks.map((check) => check.id),
-  ["local", "gateway", "dns", "internet", "https"],
+  report.checks.slice(0, 6).map((check) => check.id),
+  ["local", "gateway", "dns", "internet", "https", "captive"],
 );

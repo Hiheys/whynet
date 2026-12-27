@@ -1,3 +1,7 @@
+import { isIPv4 } from "node:net";
+import { PUBLIC } from "./meta";
+import { captive } from "./checks/captive";
+import { shouldTrace, traceroute, type Trace } from "./checks/traceroute";
 import type { Context, Report, CheckId, CheckResult } from "./types";
 import { NAME, VERSION } from "./meta";
 import { debug } from "./env";
@@ -31,6 +35,7 @@ export async function run(
 ): Promise<Report> {
   const { env, target, timeoutMs } = options;
   if (!valid(target)) throw new Error("invalid-host");
+  const began = env.now();
   const signal = AbortSignal.timeout(15000),
     startedAt = new Date(env.now()).toISOString();
   progress(["local"]);
@@ -58,15 +63,24 @@ export async function run(
   async function safeRun<T>(
     id: CheckId,
     fn: (ctx: Context) => Promise<CheckResult<T>>,
+    limit = timeoutMs,
+    deadline = signal,
   ): Promise<CheckResult<T>> {
     const start = env.now();
     pending.add(id);
     progress([...pending]);
     try {
-      const result = await bounded(() => fn(ctx), timeoutMs, signal);
+      const result = await bounded(() => fn(ctx), limit, deadline);
       return { ...result, durationMs: env.now() - start };
     } catch (e) {
       debug(e);
+      if (id === "captive")
+        return {
+          id,
+          status: "skipped",
+          reason: "unreachable",
+          durationMs: env.now() - start,
+        };
       return {
         id,
         status: "fail",
@@ -88,6 +102,7 @@ export async function run(
     safeRun("dns", dns),
     safeRun("internet", internet),
     safeRun("https", https),
+    safeRun("captive", captive),
   ] as const;
   const settled = await Promise.allSettled(tasks);
   function unwrap<T>(
@@ -102,12 +117,45 @@ export async function run(
     d = unwrap(settled[1], "dns"),
     i = unwrap(settled[2], "internet"),
     h = unwrap(settled[3], "https");
-  const checks = [l, g, d, i, h];
+  const portal = unwrap(settled[4], "captive");
+  const checks: CheckResult[] = [l, g, d, i, h, portal];
+  const traces: CheckResult<Trace>[] = [];
+  if (shouldTrace(options.trace, checks)) {
+    const end = Math.min(began + 25000, env.now() + 12000);
+    const address = isIPv4(target)
+      ? target
+      : d.data?.probes.flatMap((p) => p.addresses ?? []).find(isIPv4);
+    const targets = [PUBLIC[0]!];
+    if (options.explicitTarget && address && !targets.includes(address))
+      targets.push(address);
+    for (const ip of targets) {
+      const left = end - env.now();
+      if (left <= 100) break;
+      const result = await safeRun(
+        "traceroute",
+        () => traceroute(env, ip, left - 100),
+        left,
+        AbortSignal.timeout(left),
+      );
+      traces.push(result);
+      if (result.reason === "traceroute-unavailable") break;
+    }
+  }
+  if (!traces.length)
+    traces.push({
+      id: "traceroute",
+      status: "skipped",
+      durationMs: 0,
+      reason: options.trace === "never" ? "disabled" : "not-needed",
+    });
+  checks.push(...traces);
   const result = verdict({
     target,
     detected,
     checks,
     local: l,
+    captive: portal,
+    traces,
     gateway: g,
     dns: d,
     internet: i,

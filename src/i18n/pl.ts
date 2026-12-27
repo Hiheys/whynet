@@ -1,4 +1,11 @@
 export default {
+  reached: "osiągnięto cel",
+  unreached: "nie osiągnięto celu",
+  silent: "brak odpowiedzi",
+  lastHop: "ostatnia odpowiedź",
+  portal: "prawdopodobnie wymagane logowanie",
+  "traceroute-unavailable": "brak narzędzia do śledzenia trasy",
+  unreachable: "brak połączenia",
   "route-near": "Sprawdź router, modem i łącze do operatora.",
   "route-far": "Przekaż operatorowi wyniki śledzenia tej części trasy.",
   "route-latency-far":

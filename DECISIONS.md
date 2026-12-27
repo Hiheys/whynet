@@ -13,3 +13,5 @@
 ## 0.1.2
 
 - Env.execStream uses execFile with its built-in process timeout and forwards complete lines plus any final fragment. The callback also returns partial stdout after a timeout.
+- Use a 15 s deadline for the initial checks. Tracing shares 12 s across sequential destinations and ends before 25 s total. Reuse an IPv4 from DNS and add a separate traceroute check per destination. A partial trace ending at a responding hop is inconclusive. Require a second elevated reply to confirm a jump.
+- A silent first hop with no later replies triggers the gateway rule. Later trailing losses point to the last responder. Private addresses suggest NAT but do not prove it. HTTP portal detection uses node:http and reads only a small response sample.

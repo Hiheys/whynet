@@ -9,7 +9,8 @@ VERDICT  Everything looks fine.
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
 ✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
-✔ HTTPS           example.com • 200 • cert 90 days"
+✔ HTTPS           example.com • 200 • cert 90 days
+✔ Sign-in check   OK"
 `;
 
 exports[`report 302 1`] = `
@@ -22,7 +23,9 @@ VERDICT  The certificate for example.com expires soon.
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
 ✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
-⚠ HTTPS           example.com • 302 • cert 5 days"
+⚠ HTTPS           example.com • 302 • cert 5 days
+✔ Sign-in check   OK
+- Route           traceroute unavailable"
 `;
 
 exports[`report 503 1`] = `
@@ -35,5 +38,7 @@ VERDICT  example.com responded over HTTPS with HTTP 503.
 ✔ Gateway         192.168.1.1 • 2 ms • 0% loss
 ✔ DNS             System (192.168.1.1) 7 ms • OS resolver 7 ms • Cloudflare 7 ms • Google 7 ms
 ✔ Internet        1.1.1.1:443 5 ms • 8.8.8.8:443 5 ms • ping 2 ms • 0% loss
-✖ HTTPS           example.com • 503 • cert 90 days"
+✖ HTTPS           example.com • 503 • cert 90 days
+✔ Sign-in check   OK
+- Route           traceroute unavailable"
 `;

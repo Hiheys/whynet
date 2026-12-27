@@ -35,6 +35,7 @@ async function main() {
           color,
           tty,
           unicode(env.platform, process.env),
+          opts.trace === "always",
         );
     await new Promise<void>((resolve) =>
       process.stdout.write(output + "\n", () => resolve()),

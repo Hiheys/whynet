@@ -82,3 +82,52 @@ test("exceptions and stalled probes", async () => {
   expect(r.checks[4]?.reason).toBe("exception");
   expect(r.checks[2]?.reason).toBe("timeout");
 });
+test("forced sequential routes share a budget and info preserves success", async () => {
+  let now = 0;
+  const calls: number[] = [];
+  const r = await run({
+    ...fake({
+      now: () => now,
+      execStream: async (_, args, o) => {
+        calls.push(o.timeoutMs);
+        now += 2000;
+        return {
+          code: 0,
+          stdout:
+            "1 192.168.1.1 2 ms\n2 100.64.0.1 4 ms\n3 " + args.at(-1) + " 6 ms",
+        };
+      },
+    }),
+    explicitTarget: true,
+    trace: "always",
+  });
+  expect(calls).toEqual([11900, 9900]);
+  expect(r.verdict.primary.ruleId).toBe("double-nat");
+  expect(r.exitCode).toBe(0);
+});
+test("portal redirect", async () => {
+  const r = await run(
+    fake({
+      httpProbe: async () => ({
+        status: 302,
+        body: "",
+        redirectTo: "http://login.test",
+      }),
+    }),
+  );
+  expect(r.verdict.primary.ruleId).toBe("captive-portal");
+  expect(r.exitCode).toBe(1);
+});
+test("partial trace after internet failure", async () => {
+  const r = await run(
+    fake({
+      tcpConnect: async () => ({ ok: false }),
+      execStream: async () => ({
+        code: null,
+        error: "TIMEOUT",
+        stdout: "1 192.168.1.1 2 ms\n2 *",
+      }),
+    }),
+  );
+  expect(r.verdict.others[0]?.ruleId).toBe("route-breaks-at-hop");
+});
