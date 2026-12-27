@@ -3,6 +3,16 @@ import { run } from "../src/run";
 import { fake } from "./fake";
 import type { Env } from "../src/types";
 const scenarios: Record<string, Partial<Env>> = {
+  "dns-system-only-broken": {
+    resolve4: async (_, resolver) => {
+      if (resolver.startsWith("system")) throw { code: "ETIMEOUT" };
+      return { addresses: ["192.0.2.1"], ms: 20 };
+    },
+  },
+  "https-server-error": { httpsProbe: async () => ({ statusCode: 503 }) },
+  "https-tls-error": {
+    httpsProbe: async () => ({ errorCode: "CERT_HAS_EXPIRED" }),
+  },
   "all-ok": {},
   "dns-failing": {
     resolve4: async () => {
@@ -56,6 +66,7 @@ for (const [id, env] of Object.entries(scenarios))
   test(id, async () => {
     const r = await run(fake(env));
     expect(r.verdict.primary.ruleId).toBe(id);
+    expect(r.verdict.others).toEqual([]);
     expect(r.exitCode).toBe(id === "all-ok" ? 0 : 2);
   });
 test("exceptions and stalled probes", async () => {

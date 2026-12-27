@@ -6,6 +6,8 @@ import { translate, detectLang } from "./i18n";
 import { terminal, spinner } from "./report/terminal";
 import { unicode } from "./report/ansi";
 import { json } from "./report/json";
+import { watch } from "./watch";
+import type { Report } from "./types";
 async function main() {
   const opts = parse(process.argv.slice(2));
   if (opts.code !== undefined) {
@@ -14,26 +16,37 @@ async function main() {
     return;
   }
   const tty = !!process.stdout.isTTY;
-  const spin =
-    tty && process.stderr.isTTY && !opts.json
-      ? spinner(opts.lang, (s) => process.stderr.write(s))
-      : undefined;
-  const report = await run({ ...opts, env }, spin?.progress).finally(() =>
-    spin?.stop(),
-  );
   const color = tty && !opts.noColor && process.env.NO_COLOR === undefined;
-  const output = opts.json
-    ? json(report)
-    : terminal(
-        report,
-        opts.lang,
-        color,
-        tty,
-        unicode(env.platform, process.env),
-      );
-  await new Promise<void>((resolve) =>
-    process.stdout.write(output + "\n", () => resolve()),
-  );
+  const measure = async () => {
+    const spin =
+      tty && process.stderr.isTTY && !opts.json
+        ? spinner(opts.lang, (s) => process.stderr.write(s))
+        : undefined;
+    return run({ ...opts, env }, spin?.progress).finally(() => spin?.stop());
+  };
+  const print = async (report: Report) => {
+    const output = opts.json
+      ? opts.watch
+        ? JSON.stringify(report)
+        : json(report)
+      : terminal(
+          report,
+          opts.lang,
+          color,
+          tty,
+          unicode(env.platform, process.env),
+        );
+    await new Promise<void>((resolve) =>
+      process.stdout.write(output + "\n", () => resolve()),
+    );
+  };
+  if (opts.watch) {
+    const controller = new AbortController();
+    process.once("SIGINT", () => controller.abort());
+    process.exit(await watch(measure, print, controller.signal));
+  }
+  const report = await measure();
+  await print(report);
   if (
     tty &&
     process.stdin.isTTY &&

@@ -17,7 +17,11 @@ export default {
   usage:
     "Nieprawidłowe argumenty. Podaj nazwę hosta lub adres IPv4 i sprawdź --help.",
   error: "Diagnostyka nie powiodła się.",
-  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
+  "https-server-error":
+    "Serwer {host} odpowiedział przez HTTPS kodem HTTP {code}.",
+  "https-server-error.action":
+    "Sprawdź stronę stanu usługi lub spróbuj ponownie później.",
+  help: "[host] [opcje]\nAdres IPv4 lub nazwa hosta (domyślnie {host})\n  --watch  Powtarzaj po 5 s (Ctrl+C kończy, z --json po jednym wyniku w wierszu)\n  --json  Wynik w formacie JSON\n  --lang <en/pl>  Język (domyślnie automatyczny)\n  --no-color  Wyłącz kolory\n  --timeout <s>  Limit czasu testu (1-30 s, domyślnie 4)\n  -v, --version  Wersja\n  -h, --help  Pomoc",
   "no-network": "Brak aktywnego połączenia IPv4.",
   "no-network.action": "Sprawdź kabel lub Wi-Fi i spróbuj ponownie.",
   apipa: "Komputer ma adres 169.254.x.x. Serwer DHCP nie przydzielił adresu.",

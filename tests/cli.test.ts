@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import { parse } from "../src/args";
 import { shouldPause } from "../src/pause";
+import pkg from "../package.json";
 test.each([
   "; rm -rf /",
   "a b",
@@ -10,7 +11,7 @@ test.each([
   "--lang=fr",
 ])("usage %s", (arg) => expect(parse([arg]).code).toBe(64));
 test("flags", () => {
-  expect(parse(["--version"]).text).toBe("0.0.1");
+  expect(parse(["--version"]).text).toBe(pkg.version);
   expect(parse(["--help", "--lang", "pl"]).text).toContain("Pomoc");
   expect(parse(["--lang", "pl"]).lang).toBe("pl");
   expect(shouldPause(true, "win32", {})).toBe(false);

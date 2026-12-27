@@ -26,6 +26,12 @@ For slow sites, the JSON report separates DNS lookup, TCP connection and TLS han
 
 The CLI has zero runtime dependencies. It understands English and Polish Windows ping output, and you can choose the report language independently with `--lang en` or `--lang pl`.
 
+## Monitor intermittent problems
+
+Run `npx whynet --watch` to repeat the checks until you press Ctrl+C. Each round starts five seconds after the previous report finishes. The 15-second deadline applies to each round. Each round repeats the network probes, including public DNS lookups.
+
+Use `npx whynet --watch --json` for JSON Lines. Each line contains a complete report with its own timestamp, verdict and exit code. On Ctrl+C the CLI returns the last printed report's exit code, or 130 if no report was printed.
+
 ## How it works
 
 Interface → Gateway → DNS → Internet → HTTPS
@@ -59,6 +65,7 @@ VERDICT  Internet works, but DNS cannot resolve the name.
 | Flag                   | Effect                                                                                    |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
 | --json                 | Print schema 1 JSON only                                                                  |
+| --watch                | Repeat checks with a five-second pause. Combine with --json for JSON Lines                |
 | --lang en or --lang pl | Override automatic language selection                                                     |
 | --no-color             | Disable colors, as does NO_COLOR or redirected output                                     |
 | --timeout N            | Integer seconds per check, 1–30, default 4. The overall diagnostic deadline is 15 seconds |
@@ -74,7 +81,7 @@ Run `npx whynet example.com --json`. A shortened example follows.
 ```json
 {
   "schemaVersion": 1,
-  "tool": { "name": "whynet", "version": "0.0.1" },
+  "tool": { "name": "whynet", "version": "0.1.2" },
   "startedAt": "2026-12-18T12:00:00.000Z",
   "target": "example.com",
   "platform": "win32",
@@ -103,7 +110,7 @@ Windows, Linux and macOS require no administrator rights. Some networks filter I
 
 ## Roadmap
 
-Traceroute, `--watch`, `--share`, standalone binaries and AV device mode.
+Traceroute, `--share`, standalone binaries and AV device mode.
 
 ## Contributing
 

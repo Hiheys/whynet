@@ -7,6 +7,7 @@ import rule50 from "./rules/dns-failing";
 import rule55 from "./rules/dns-system-only-broken";
 import rule60 from "./rules/dns-slow";
 import rule70 from "./rules/https-tls-error";
+import rule71 from "./rules/https-server-error";
 import rule72 from "./rules/cert-expiring";
 import rule75 from "./rules/https-unreachable";
 import rule80 from "./rules/gateway-lossy";
@@ -49,6 +50,7 @@ export const rules = [
   rule55,
   rule60,
   rule70,
+  rule71,
   rule72,
   rule75,
   rule80,

@@ -1,2 +1,6 @@
 import { defineConfig } from "vitest/config";
-export default defineConfig({ test: { passWithNoTests: false } });
+import pkg from "./package.json" with { type: "json" };
+export default defineConfig({
+  define: { __VERSION__: JSON.stringify(pkg.version) },
+  test: { passWithNoTests: false },
+});

@@ -17,7 +17,10 @@ export default {
   usage:
     "Invalid arguments. Use a valid hostname or IPv4 address and check --help.",
   error: "Diagnostics failed.",
-  help: "[host] [options]\nIPv4 address or hostname (default {host})\n  --json  JSON output\n  --lang <en/pl>  Language (automatic by default)\n  --no-color  Disable colors\n  --timeout <sec>  Seconds per check (1-30, default 4)\n  -v, --version  Version\n  -h, --help  Help",
+  "https-server-error": "{host} responded over HTTPS with HTTP {code}.",
+  "https-server-error.action":
+    "Check the site's status page or try again later.",
+  help: "[host] [options]\nIPv4 address or hostname (default {host})\n  --watch  Repeat after 5 s (Ctrl+C to stop, JSON Lines with --json)\n  --json  JSON output\n  --lang <en/pl>  Language (automatic by default)\n  --no-color  Disable colors\n  --timeout <sec>  Seconds per check (1-30, default 4)\n  -v, --version  Version\n  -h, --help  Help",
   "no-network": "No active IPv4 connection.",
   "no-network.action": "Check the cable or Wi-Fi and retry.",
   apipa:

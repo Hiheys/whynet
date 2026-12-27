@@ -34,6 +34,10 @@ const cases: Record<string, (c: RuleContext) => void> = {
   },
   "cert-expiring": (c) => (c.https.data = { certDaysLeft: 5 }),
   "https-unreachable": (c) => (c.https.status = "fail"),
+  "https-server-error": (c) => {
+    c.https.status = "fail";
+    c.https.data = { statusCode: 503 };
+  },
   "gateway-lossy": (c) => (c.gateway.status = "warn"),
   "latency-high": (c) => {
     c.internet.status = "warn";

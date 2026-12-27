@@ -1,6 +1,6 @@
 declare const __VERSION__: string;
 export const NAME = "whynet",
-  VERSION = typeof __VERSION__ === "string" ? __VERSION__ : "0.0.1",
+  VERSION = __VERSION__,
   REPO_URL = "https://github.com/Hiheys/" + NAME,
   DEFAULT_HOST = "example.com",
   PUBLIC = ["1.1.1.1", "8.8.8.8"];

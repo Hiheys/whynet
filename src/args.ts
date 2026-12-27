@@ -10,6 +10,7 @@ export function parse(args: string[]) {
       allowPositionals: true,
       options: {
         json: { type: "boolean" },
+        watch: { type: "boolean" },
         lang: { type: "string" },
         "no-color": { type: "boolean" },
         timeout: { type: "string", default: "4" },
@@ -39,6 +40,7 @@ export function parse(args: string[]) {
       timeoutMs: Number(v.timeout) * 1000,
       lang,
       json: !!v.json,
+      watch: !!v.watch,
       noColor: !!v["no-color"],
     } as const;
   } catch {
