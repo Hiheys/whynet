@@ -50,7 +50,7 @@ export interface Report {
 
 export interface Finding {
   ruleId: string;
-  severity: "ok" | "warn" | "fail";
+  severity: "info" | "ok" | "warn" | "fail";
   messageKey: string; // i18n key
   actionKey?: string; // i18n key for "what to do"
   params?: Record<string, string | number>;

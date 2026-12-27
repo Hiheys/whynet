@@ -1,4 +1,24 @@
 export default {
+  "route-near": "Check your router, modem and ISP uplink.",
+  "route-far": "Contact your ISP with the trace for this part of the path.",
+  "route-latency-far":
+    "The delay starts farther along the route. Share the trace with your ISP.",
+  info: "Info",
+  traceroute: "Route",
+  captive: "Sign-in check",
+  "route-breaks-at-hop":
+    "No further replies after hop {n} ({ip}). Traffic may be lost there.",
+  "route-breaks-at-gateway":
+    "No replies from the first hop onward. The router may not be forwarding traffic.",
+  "route-breaks-at-gateway.action":
+    "Restart the router and check its WAN status.",
+  "latency-jump-at-hop": "Latency rises by about {ms} ms at hop {n} ({ip}).",
+  "captive-portal": "This network appears to require sign-in.",
+  "captive-portal.action": "Open a browser and sign in to the Wi-Fi network.",
+  "double-nat":
+    "Two private hops in a row suggest double NAT or carrier-grade NAT.",
+  "double-nat.action":
+    "Usually harmless. If games, VPNs or port forwarding fail and you manage both routers, consider bridge mode on the first.",
   "dns.system": "System",
   "dns.os": "OS resolver",
   "dns.more": "+{n} more",

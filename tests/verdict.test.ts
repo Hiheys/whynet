@@ -1,3 +1,17 @@
+import { parseTraceroute } from "../src/checks/parse-traceroute";
+import { interpret } from "../src/checks/traceroute";
+import type { Status } from "../src/types";
+function trace(status: Status, lines: string) {
+  return (c: RuleContext) =>
+    (c.traces = [
+      {
+        id: "traceroute",
+        durationMs: 0,
+        status,
+        data: interpret(parseTraceroute(lines, "1.1.1.1")),
+      },
+    ]);
+}
 import { test, expect } from "vitest";
 import { rules, verdict, type RuleContext } from "../src/verdict/engine";
 import en from "../src/i18n/en";
@@ -14,6 +28,23 @@ const clean = (): RuleContext => ({
   https: { ...base, id: "https" },
 });
 const cases: Record<string, (c: RuleContext) => void> = {
+  "route-breaks-at-hop": trace("fail", "1 192.168.1.1 2 ms\n2 *"),
+  "route-breaks-at-gateway": trace("fail", "1 *\n2 *"),
+  "double-nat": trace(
+    "ok",
+    "1 192.168.1.1 2 ms\n2 100.64.1.1 4 ms\n3 1.1.1.1 6 ms",
+  ),
+  "latency-jump-at-hop": trace(
+    "warn",
+    "1 192.168.1.1 2 ms\n2 192.0.2.1 85 ms\n3 1.1.1.1 90 ms",
+  ),
+  "captive-portal": (c) =>
+    (c.captive = {
+      id: "captive",
+      durationMs: 0,
+      status: "warn",
+      reason: "portal",
+    }),
   "no-network": (c) => (c.local.status = "fail"),
   apipa: (c) => Object.assign(c.local, { reason: "apipa", status: "warn" }),
   "no-gateway": (c) => delete c.detected.gateway,
@@ -70,5 +101,19 @@ test("severity then priority", () => {
   c.gateway.status = "fail";
   c.https.status = "fail";
   expect(verdict(c).primary.ruleId).toBe("gateway-unreachable");
-  expect(verdict(c).others[0]?.ruleId).toBe("apipa");
+  expect(verdict(c).others[0]?.ruleId).toBe("https-unreachable");
+});
+test("internet failure precedes route evidence", () => {
+  const c = clean();
+  cases["route-breaks-at-hop"]!(c);
+  c.internet.status = "fail";
+  const r = verdict(c);
+  expect(r.primary.ruleId).toBe("internet-down-gateway-ok");
+  expect(r.others[0]?.ruleId).toBe("route-breaks-at-hop");
+});
+test("info follows warnings", () => {
+  const c = clean();
+  cases["double-nat"]!(c);
+  c.gateway.status = "warn";
+  expect(verdict(c).others[0]?.severity).toBe("info");
 });

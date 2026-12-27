@@ -1,3 +1,10 @@
+import type { Trace } from "../checks/traceroute";
+import type { Captive } from "../checks/captive";
+import routeBreak from "./rules/route-breaks-at-hop";
+import routeGateway from "./rules/route-breaks-at-gateway";
+import portal from "./rules/captive-portal";
+import jump from "./rules/latency-jump-at-hop";
+import nat from "./rules/double-nat";
 import rule10 from "./rules/no-network";
 import rule15 from "./rules/apipa";
 import rule20 from "./rules/no-gateway";
@@ -29,6 +36,8 @@ export interface RuleContext extends Pick<
   Report,
   "checks" | "target" | "detected"
 > {
+  traces?: CheckResult<Trace>[];
+  captive?: CheckResult<Captive>;
   local: CheckResult;
   gateway: CheckResult<Ping>;
   internet: CheckResult<Internet>;
@@ -41,6 +50,11 @@ export interface Rule {
   evaluate(ctx: RuleContext): Finding | null;
 }
 export const rules = [
+  routeBreak,
+  routeGateway,
+  portal,
+  jump,
+  nat,
   rule10,
   rule15,
   rule20,
@@ -66,9 +80,11 @@ export function verdict(c: RuleContext): Report["verdict"] {
     const hit = rule.evaluate(c);
     if (!hit) continue;
     if (rule === rule95 && hits.some((f) => f.severity === "fail")) continue;
-    if ((rule === rule96 || rule === rule100) && hits.length) continue;
+    if (rule === rule96 && hits.some((f) => f.severity !== "info")) continue;
+    if (rule === rule100 && hits.length) continue;
     hits.push(hit);
   }
-  const primary = hits.find((f) => f.severity === "fail") ?? hits[0]!;
-  return { primary, others: hits.filter((f) => f !== primary).slice(0, 3) };
+  const rank = { fail: 0, warn: 1, info: 2, ok: 3 };
+  hits.sort((a, b) => rank[a.severity] - rank[b.severity]);
+  return { primary: hits[0]!, others: hits.slice(1, 4) };
 }

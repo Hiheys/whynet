@@ -1,4 +1,25 @@
 export default {
+  "route-near": "Sprawdź router, modem i łącze do operatora.",
+  "route-far": "Przekaż operatorowi wyniki śledzenia tej części trasy.",
+  "route-latency-far":
+    "Opóźnienie pojawia się dalej na trasie. Przekaż wynik operatorowi.",
+  info: "Informacja",
+  traceroute: "Trasa",
+  captive: "Logowanie do sieci",
+  "route-breaks-at-hop":
+    "Brak dalszych odpowiedzi po skoku {n} ({ip}). Na tym odcinku może zanikać ruch.",
+  "route-breaks-at-gateway":
+    "Brak odpowiedzi od pierwszego skoku. Router może nie przekazywać ruchu.",
+  "route-breaks-at-gateway.action":
+    "Uruchom router ponownie i sprawdź stan połączenia WAN.",
+  "latency-jump-at-hop":
+    "Opóźnienie rośnie o około {ms} ms przy skoku {n} ({ip}).",
+  "captive-portal": "Ta sieć prawdopodobnie wymaga zalogowania.",
+  "captive-portal.action": "Otwórz przeglądarkę i zaloguj się do sieci Wi-Fi.",
+  "double-nat":
+    "Dwa kolejne prywatne adresy mogą wskazywać na podwójny NAT lub CGNAT.",
+  "double-nat.action":
+    "Zwykle nie wymaga to zmian. Jeśli gry, VPN lub przekierowanie portów nie działają i zarządzasz oboma routerami, rozważ tryb mostu na pierwszym.",
   "dns.system": "System",
   "dns.os": "Resolver systemowy",
   "dns.more": "+{n} więcej",
