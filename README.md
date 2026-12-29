@@ -28,6 +28,18 @@ The CLI has zero runtime dependencies. It understands English and Polish Windows
 
 <!-- TODO: docs/demo.gif -->
 
+## Updating whynet
+
+On a fresh system with internet access, `npx whynet` fetches the release tagged `latest` on npm. If the current project or a parent directory already has whynet installed, `npx whynet` can run that copy instead.
+
+Run `npx whynet -v` to see which version you get and `npm view whynet dist-tags.latest` to check the latest release.
+
+- **One-time run** — Use `npx whynet@latest` to run the latest release without changing your project. Check it with `npx whynet@latest -v`.
+- **Global installation** — Run `npm install -g whynet@latest`, then `whynet -v`.
+- **Project installation** — In the directory whose `package.json` lists whynet, run `npm install whynet@latest`, then `npx whynet -v`. Use `npm install -D whynet@latest` for a dev dependency.
+
+If your project specifies `^0.0.1`, `npm update` alone won't install `0.1.2` because it falls outside that range. Use the project installation command above to update the range.
+
 ## Catching intermittent problems
 
 ```sh
